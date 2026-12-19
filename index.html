@@ -394,7 +394,7 @@
     let angelReady = false;
     angelSprite.onload = () => { angelReady = true; };
     angelSprite.onerror = () => { angelReady = false; };
-    angelSprite.src = "./assets/angel-chibi.png";
+    angelSprite.src = "./angel-chibi.png";
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const audioCtx = AudioCtx ? new AudioCtx() : null;
