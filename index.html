@@ -177,7 +177,6 @@
       text-align: center;
     }
 
-    /* Mobile Controls Overlay */
     .mobile-controls {
       display: none;
       position: fixed;
@@ -186,13 +185,8 @@
       z-index: 15;
     }
 
-    body.is-mobile .mobile-controls {
-      display: block;
-    }
-
-    body.is-mobile .hint {
-      display: none;
-    }
+    body.is-mobile .mobile-controls { display: block; }
+    body.is-mobile .hint { display: none; }
 
     .joy-base {
       position: absolute;
@@ -234,11 +228,7 @@
       pointer-events: none;
     }
 
-    .action-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .action-row { display: flex; gap: 10px; align-items: center; }
 
     .m-btn {
       pointer-events: auto;
@@ -256,33 +246,13 @@
       letter-spacing: 0.3px;
     }
 
-    .m-btn:active, .m-btn.active {
-      transform: scale(0.92);
-      filter: brightness(1.18);
-    }
+    .m-btn:active, .m-btn.active { transform: scale(0.92); filter: brightness(1.18); }
 
-    .btn-fire {
-      width: 84px;
-      height: 84px;
-      background: radial-gradient(circle at 35% 35%, #ff758f, #e11d48);
-      font-size: 14px;
-    }
+    .btn-fire { width: 84px; height: 84px; background: radial-gradient(circle at 35% 35%, #ff758f, #e11d48); font-size: 14px; }
+    .btn-sub { width: 52px; height: 52px; background: rgba(33, 29, 48, 0.78); }
+    .btn-dash { background: rgba(56, 189, 248, 0.72); }
+    .btn-swap { background: rgba(192, 132, 252, 0.72); }
 
-    .btn-sub {
-      width: 52px;
-      height: 52px;
-      background: rgba(33, 29, 48, 0.78);
-    }
-
-    .btn-dash {
-      background: rgba(56, 189, 248, 0.72);
-    }
-
-    .btn-swap {
-      background: rgba(192, 132, 252, 0.72);
-    }
-
-    /* Nhắc xoay ngang màn hình khi ở chế độ dọc trên điện thoại */
     .rotate-notice {
       display: none;
       position: fixed;
@@ -298,21 +268,15 @@
       gap: 14px;
     }
 
-    .rotate-icon {
-      font-size: 52px;
-      animation: rotHint 1.8s ease-in-out infinite;
-    }
+    .rotate-icon { font-size: 52px; animation: rotHint 1.8s ease-in-out infinite; }
 
     @keyframes rotHint {
       0%, 100% { transform: rotate(0deg); }
       50% { transform: rotate(-90deg); }
     }
 
-    body.is-mobile.is-portrait .rotate-notice {
-      display: flex;
-    }
+    body.is-mobile.is-portrait .rotate-notice { display: flex; }
 
-    /* Tối ưu khung hình khi điện thoại xoay ngang */
     @media (max-height: 520px) and (orientation: landscape) {
       .wrap { padding: 4px; gap: 4px; }
       .hud { padding: 4px 8px; }
@@ -337,7 +301,7 @@
   <div class="wrap">
     <div class="hud">
       <div class="hp-wrap">
-        <div class="hud-label">HP Anime Girl: <span id="hpText">100 / 100</span></div>
+        <div class="hud-label">HP Angel Chibi: <span id="hpText">100 / 100</span></div>
         <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
       </div>
       <div class="stat">
@@ -359,7 +323,7 @@
       <div id="overlay" class="overlay">
         <h1 id="ovTitle">Chibi Zombie Defense</h1>
         <p id="ovDesc">
-          Điều khiển cô nàng đặc nhiệm vượt qua các đợt zombie và mở rương săn súng <strong>Mythic</strong>!<br />
+          Điều khiển thiên thần chibi vượt qua các đợt zombie và mở rương săn súng <strong>Mythic</strong>!<br />
           <strong>PC:</strong> WASD · Space lướt · Chuột ngắm/bắn · R nạp · 1/2 đổi súng<br />
           <strong>Mobile:</strong> Joystick trái · Nút BẮN phải (tự khóa mục tiêu gần nhất)
         </p>
@@ -408,7 +372,6 @@
     const btnDash = document.getElementById("btnDash");
     const btnSwap = document.getElementById("btnSwap");
 
-    // Phát hiện thiết bị cảm ứng / mobile
     const isMobile = (
       /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
       (window.matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0)
@@ -425,6 +388,13 @@
 
     const W = canvas.width;
     const H = canvas.height;
+
+    // Sprite nhân vật chính tách file (nền trong suốt)
+    const angelSprite = new Image();
+    let angelReady = false;
+    angelSprite.onload = () => { angelReady = true; };
+    angelSprite.onerror = () => { angelReady = false; };
+    angelSprite.src = "./assets/angel-chibi.png";
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const audioCtx = AudioCtx ? new AudioCtx() : null;
@@ -447,25 +417,26 @@
     }
 
     const RARITIES = {
-      common:    { name: "Common",    color: "#e2e8f0", mult: 1.0,  weight: 50 },
-      rare:      { name: "Rare",      color: "#38bdf8", mult: 1.25, weight: 27 },
-      epic:      { name: "Epic",      color: "#c084fc", mult: 1.55, weight: 14 },
-      legendary: { name: "Legendary", color: "#fbbf24", mult: 1.95, weight: 7  },
-      mythic:    { name: "Mythic",    color: "#ff4d8d", mult: 2.5,  weight: 2  }
+      common:    { name: "Common",    color: "#e2e8f0", mult: 1.0 },
+      rare:      { name: "Rare",      color: "#38bdf8", mult: 1.25 },
+      epic:      { name: "Epic",      color: "#c084fc", mult: 1.55 },
+      legendary: { name: "Legendary", color: "#fbbf24", mult: 1.95 },
+      mythic:    { name: "Mythic",    color: "#ff4d8d", mult: 2.5 }
     };
 
     const GUN_TYPES = {
-      pistol:  { name: "Pistol",  dmg: 28, rate: 0.22, mag: 14, reload: 0.85, speed: 780, pellets: 1, spread: 0.03, color: "#94a3b8", length: 18, w: 6, rarityWeights: { common: 60, rare: 25, epic: 10, legendary: 4, mythic: 1 } },
-      smg:     { name: "SMG",     dmg: 18, rate: 0.09, mag: 32, reload: 1.1,  speed: 820, pellets: 1, spread: 0.09, color: "#64748b", length: 22, w: 7, rarityWeights: { common: 45, rare: 30, epic: 16, legendary: 7, mythic: 2 } },
-      shotgun: { name: "Shotgun", dmg: 18, rate: 0.52, mag: 8,  reload: 1.3,  speed: 720, pellets: 5, spread: 0.26, color: "#7c2d12", length: 24, w: 8, rarityWeights: { common: 35, rare: 32, epic: 20, legendary: 10, mythic: 3 } },
-      rifle:   { name: "Rifle",   dmg: 36, rate: 0.16, mag: 24, reload: 1.2,  speed: 900, pellets: 1, spread: 0.04, color: "#334155", length: 28, w: 7, rarityWeights: { common: 30, rare: 32, epic: 22, legendary: 12, mythic: 4 } },
-      lmg:     { name: "LMG",     dmg: 30, rate: 0.12, mag: 55, reload: 1.7,  speed: 850, pellets: 1, spread: 0.11, color: "#3f6212", length: 30, w: 9, rarityWeights: { common: 20, rare: 28, epic: 28, legendary: 18, mythic: 6 } },
-      plasma:  { name: "Plasma",  dmg: 54, rate: 0.26, mag: 16, reload: 1.25, speed: 940, pellets: 1, spread: 0.02, color: "#ec4899", length: 27, w: 9, pierce: true, rarityWeights: { common: 10, rare: 20, epic: 30, legendary: 25, mythic: 15 } }
+      pistol:  { name: "Pistol",  dmg: 28, rate: 0.22, mag: 14, reload: 0.85, speed: 780, pellets: 1, spread: 0.03, color: "#94a3b8", length: 20, w: 6, rarityWeights: { common: 60, rare: 25, epic: 10, legendary: 4, mythic: 1 } },
+      smg:     { name: "SMG",     dmg: 18, rate: 0.09, mag: 32, reload: 1.1,  speed: 820, pellets: 1, spread: 0.09, color: "#64748b", length: 24, w: 7, rarityWeights: { common: 45, rare: 30, epic: 16, legendary: 7, mythic: 2 } },
+      shotgun: { name: "Shotgun", dmg: 18, rate: 0.52, mag: 8,  reload: 1.3,  speed: 720, pellets: 5, spread: 0.26, color: "#7c2d12", length: 26, w: 8, rarityWeights: { common: 35, rare: 32, epic: 20, legendary: 10, mythic: 3 } },
+      rifle:   { name: "Rifle",   dmg: 36, rate: 0.16, mag: 24, reload: 1.2,  speed: 900, pellets: 1, spread: 0.04, color: "#334155", length: 30, w: 7, rarityWeights: { common: 30, rare: 32, epic: 22, legendary: 12, mythic: 4 } },
+      lmg:     { name: "LMG",     dmg: 30, rate: 0.12, mag: 55, reload: 1.7,  speed: 850, pellets: 1, spread: 0.11, color: "#3f6212", length: 32, w: 9, rarityWeights: { common: 20, rare: 28, epic: 28, legendary: 18, mythic: 6 } },
+      plasma:  { name: "Plasma",  dmg: 54, rate: 0.26, mag: 16, reload: 1.25, speed: 940, pellets: 1, spread: 0.02, color: "#ec4899", length: 29, w: 9, pierce: true, rarityWeights: { common: 10, rare: 20, epic: 30, legendary: 25, mythic: 15 } }
     };
 
     function makeGun(typeKey, rarityKey) {
       const base = GUN_TYPES[typeKey];
       const rar = RARITIES[rarityKey];
+      const mag = Math.round(base.mag * (1 + (rar.mult - 1) * 0.3));
       return {
         typeKey,
         rarityKey,
@@ -475,8 +446,8 @@
         bodyColor: base.color,
         dmg: Math.round(base.dmg * rar.mult),
         rate: Math.max(0.06, base.rate / (1 + (rar.mult - 1) * 0.25)),
-        mag: Math.round(base.mag * (1 + (rar.mult - 1) * 0.3)),
-        ammo: Math.round(base.mag * (1 + (rar.mult - 1) * 0.3)),
+        mag,
+        ammo: mag,
         reload: Math.max(0.65, base.reload - (rar.mult - 1) * 0.08),
         speed: base.speed,
         pellets: base.pellets + (rarityKey === "mythic" && typeKey === "shotgun" ? 2 : 0),
@@ -501,13 +472,15 @@
     const player = {
       x: W / 2,
       y: H / 2,
-      radius: 17,
+      radius: 19,
       speed: 225,
       angle: 0,
+      facing: 1, // 1: phải, -1: trái
       hp: 100,
       maxHp: 100,
       walkPhase: 0,
       recoil: 0,
+      muzzleFlash: 0,
       fireCd: 0,
       reloading: false,
       reloadTimer: 0,
@@ -640,6 +613,7 @@
       player.reloading = false;
       player.dashTimer = 0;
       player.dashCd = 0;
+      player.muzzleFlash = 0;
       player.emote = "";
       bullets = [];
       zombies = [];
@@ -727,12 +701,13 @@
       g.ammo--;
       player.fireCd = g.rate;
       player.recoil = Math.min(8, g.w);
+      player.muzzleFlash = 0.06;
 
       for (let i = 0; i < g.pellets; i++) {
         const a = player.angle + (Math.random() - 0.5) * g.spread;
         bullets.push({
-          x: player.x + Math.cos(player.angle) * (18 + g.length * 0.6),
-          y: player.y + Math.sin(player.angle) * (18 + g.length * 0.6),
+          x: player.x + Math.cos(player.angle) * (18 + g.length * 0.65),
+          y: player.y + Math.sin(player.angle) * (18 + g.length * 0.65),
           vx: Math.cos(a) * g.speed,
           vy: Math.sin(a) * g.speed,
           dmg: g.dmg,
@@ -786,6 +761,7 @@
     function update(dt) {
       if (player.fireCd > 0) player.fireCd -= dt;
       if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - dt * 32);
+      if (player.muzzleFlash > 0) player.muzzleFlash = Math.max(0, player.muzzleFlash - dt);
       if (player.dashCd > 0) player.dashCd -= dt;
       if (player.emoteTimer > 0) player.emoteTimer -= dt;
       if (shake > 0) shake = Math.max(0, shake - dt * 24);
@@ -812,10 +788,9 @@
         player.walkPhase += dt * 13;
       }
 
-      player.x = Math.max(24, Math.min(W - 24, player.x));
-      player.y = Math.max(24, Math.min(H - 24, player.y));
+      player.x = Math.max(28, Math.min(W - 28, player.x));
+      player.y = Math.max(36, Math.min(H - 28, player.y));
 
-      // Aim-Assist chỉ kích hoạt trên Mobile: tự khóa vào zombie gần nhất
       if (isMobile) {
         aimTarget = findNearestZombie();
         if (aimTarget) {
@@ -827,6 +802,8 @@
         aimTarget = null;
         player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
       }
+
+      player.facing = Math.cos(player.angle) >= -0.05 ? 1 : -1;
 
       if (player.reloading) {
         player.reloadTimer -= dt;
@@ -973,60 +950,88 @@
       }
     }
 
-    function drawAnimeGirl() {
-      const swing = Math.sin(player.walkPhase) * 4;
-      const g = currentGun();
+    function drawWeaponLayer(g) {
       ctx.save();
-      ctx.translate(player.x, player.y);
-
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath();
-      ctx.ellipse(0, 10, 16, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.translate(player.x, player.y + 4);
       ctx.rotate(player.angle);
-
-      ctx.fillStyle = "#ff7aa2";
-      ctx.beginPath();
-      ctx.ellipse(-13, -11 + swing * 0.4, 9, 5, 0.35, 0, Math.PI * 2);
-      ctx.ellipse(-13, 11 - swing * 0.4, 9, 5, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#1e3a8a";
-      ctx.beginPath();
-      ctx.arc(-2, 0, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(2, 0, 10, 0, Math.PI * 2);
-      ctx.fill();
+      const flipY = Math.cos(player.angle) < 0 ? -1 : 1;
+      ctx.scale(1, flipY);
 
       ctx.fillStyle = g.bodyColor;
-      ctx.fillRect(6 - player.recoil, -g.w / 2, g.length, g.w);
+      ctx.fillRect(8 - player.recoil, -g.w / 2, g.length, g.w);
       ctx.fillStyle = g.color;
-      ctx.fillRect(10 - player.recoil, -g.w / 2, 6, g.w);
+      ctx.fillRect(14 - player.recoil, -g.w / 2, 6, g.w);
 
+      if (player.muzzleFlash > 0) {
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(10 + g.length - player.recoil, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawAngelFallback(bob) {
+      ctx.save();
+      ctx.translate(player.x, player.y + bob);
+      ctx.scale(player.facing, 1);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-18, 2, 11, 6, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#bae6fd";
+      ctx.beginPath();
+      ctx.arc(0, 8, 15, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#ffe4d6";
       ctx.beginPath();
-      ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+      ctx.arc(0, -6, 13, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.fillStyle = "#ff5d8f";
+      ctx.fillStyle = "#fde68a";
       ctx.beginPath();
-      ctx.arc(-2, 0, 11, Math.PI * 0.55, Math.PI * 1.45);
+      ctx.arc(0, -9, 14, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawAnimeGirl() {
+      const bob = Math.sin(player.walkPhase) * 2.6;
+      const g = currentGun();
+
+      // Bóng dưới chân
+      ctx.fillStyle = "rgba(0,0,0,0.26)";
+      ctx.beginPath();
+      ctx.ellipse(player.x, player.y + 24, 18, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(-10, -7, 5, 6);
-      ctx.fillRect(-10, 1, 5, 6);
+      // Vòng hào quang vàng lơ lửng phía trên đầu
+      const haloY = player.y - 36 + Math.sin(player.walkPhase * 0.5) * 2;
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(player.x, haloY, 14, 4.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-      ctx.restore();
+      // Lớp nhân vật (giữ thẳng đứng, chỉ lật trái/phải theo hướng ngắm)
+      if (angelReady) {
+        const size = 76;
+        ctx.save();
+        ctx.translate(player.x, player.y - 4 + bob);
+        ctx.scale(player.facing, 1);
+        ctx.drawImage(angelSprite, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      } else {
+        drawAngelFallback(bob);
+      }
+
+      // Súng + tia lửa xoay riêng theo hướng ngắm
+      drawWeaponLayer(g);
 
       if (player.emoteTimer > 0 && player.emote) {
-        ctx.font = "bold 16px system-ui";
+        ctx.font = "bold 17px system-ui";
         ctx.textAlign = "center";
         ctx.fillStyle = "#fff";
-        ctx.fillText(player.emote, player.x, player.y - 26);
+        ctx.fillText(player.emote, player.x, player.y - 48);
       }
     }
 
@@ -1035,7 +1040,6 @@
       ctx.save();
       ctx.translate(z.x, z.y);
 
-      // Vòng khóa mục tiêu Aim-Assist (chỉ trên mobile)
       if (isMobile && aimTarget === z) {
         ctx.strokeStyle = "rgba(255, 77, 141, 0.9)";
         ctx.lineWidth = 2.5;
@@ -1161,7 +1165,6 @@
       mouse.y = (e.clientY - rect.top) * (H / rect.height);
     }
 
-    // PC Controls
     canvas.addEventListener("mousemove", updateMouse);
     canvas.addEventListener("mousedown", e => {
       if (e.button !== 0 || isMobile) return;
@@ -1181,7 +1184,6 @@
     window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
     window.addEventListener("wheel", () => swapGun());
 
-    // Mobile Joystick
     function handleJoyMove(touch) {
       const rect = joyBase.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -1229,7 +1231,6 @@
     joyBase.addEventListener("touchend", resetJoy);
     joyBase.addEventListener("touchcancel", resetJoy);
 
-    // Mobile Action Buttons
     btnFire.addEventListener("touchstart", e => {
       e.preventDefault();
       btnFire.classList.add("active");
