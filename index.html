@@ -3,17 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zombie Last Stand</title>
+  <title>Chibi Zombie Defense</title>
   <style>
     :root {
-      --bg: #111312;
-      --panel: #1b1f1d;
-      --border: #323935;
-      --text: #f1f5f2;
-      --muted: #98a39d;
-      --accent: #ef4444;
-      --good: #22c55e;
-      --warn: #f59e0b;
+      --bg: #161421;
+      --panel: #211d30;
+      --border: #3a3354;
+      --text: #fff8fb;
+      --muted: #b8aecf;
+      --accent: #ff4d8d;
     }
 
     * {
@@ -25,7 +23,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      background: radial-gradient(circle at center, #1d221f, var(--bg) 75%);
+      background: radial-gradient(circle at top, #2c2544, var(--bg) 75%);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
@@ -37,19 +35,19 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      padding: 12px;
-      gap: 10px;
+      padding: 10px;
+      gap: 8px;
     }
 
     .hud {
-      width: min(960px, 100%);
+      width: min(1024px, 100%);
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1.4fr 1.2fr 0.7fr 0.9fr;
+      gap: 8px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       align-items: center;
     }
 
@@ -62,15 +60,15 @@
     .hud-label {
       font-size: 11px;
       color: var(--muted);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
     }
 
     .hp-bar {
       width: 100%;
-      height: 14px;
-      background: #0d100f;
-      border: 1px solid #2b322e;
+      height: 13px;
+      background: #120f1c;
+      border: 1px solid #352d4d;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -78,31 +76,34 @@
     .hp-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ef4444, #22c55e);
+      background: linear-gradient(90deg, #ff4d6d, #ff8fab, #4ade80);
       transition: width 0.12s ease;
     }
 
     .stat {
       text-align: center;
-      background: #141816;
-      border: 1px solid #262c29;
+      background: #181426;
+      border: 1px solid #2e2745;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 5px 8px;
     }
 
     .stat-val {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 700;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .stage {
       position: relative;
-      width: min(960px, 100%);
-      border-radius: 12px;
+      width: min(1024px, 100%);
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border: 2px solid var(--border);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.55);
       line-height: 0;
     }
 
@@ -111,7 +112,6 @@
       width: 100%;
       height: auto;
       aspect-ratio: 16 / 9;
-      background: #18201b;
       cursor: crosshair;
       touch-action: none;
     }
@@ -119,7 +119,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(10, 12, 11, 0.78);
+      background: rgba(20, 16, 33, 0.84);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -127,23 +127,22 @@
       text-align: center;
       padding: 24px;
       gap: 12px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
-    .overlay.hidden {
-      display: none;
-    }
+    .overlay.hidden { display: none; }
 
     .overlay h1 {
       margin: 0;
       font-size: 36px;
-      letter-spacing: 0.5px;
+      color: #ff77a9;
+      text-shadow: 0 4px 16px rgba(255, 77, 141, 0.4);
     }
 
     .overlay p {
       margin: 0;
-      color: var(--muted);
-      max-width: 460px;
+      color: #dfd7f3;
+      max-width: 540px;
       font-size: 14px;
     }
 
@@ -151,13 +150,14 @@
       margin-top: 6px;
       font: inherit;
       font-weight: 700;
-      font-size: 15px;
-      padding: 12px 28px;
-      border-radius: 9px;
+      font-size: 16px;
+      padding: 12px 30px;
+      border-radius: 10px;
       border: none;
-      background: var(--accent);
+      background: linear-gradient(135deg, #ff4d8d, #ff7a59);
       color: #fff;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 77, 141, 0.35);
       transition: transform 0.08s ease, filter 0.15s ease;
     }
 
@@ -170,7 +170,7 @@
       text-align: center;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
       .hud { grid-template-columns: 1fr 1fr; }
     }
   </style>
@@ -179,12 +179,12 @@
   <div class="wrap">
     <div class="hud">
       <div class="hp-wrap">
-        <div class="hud-label">HP Người chơi: <span id="hpText">100 / 100</span></div>
+        <div class="hud-label">HP Anime Girl: <span id="hpText">100 / 100</span></div>
         <div class="hp-bar"><div id="hpFill" class="hp-fill"></div></div>
       </div>
       <div class="stat">
-        <div class="hud-label">Đạn (R nạp)</div>
-        <div id="ammoText" class="stat-val">18 / 18</div>
+        <div class="hud-label" id="gunRarityLabel">Vũ khí [1/2]</div>
+        <div id="gunText" class="stat-val">Pistol · 14/14</div>
       </div>
       <div class="stat">
         <div class="hud-label">Wave</div>
@@ -197,19 +197,18 @@
     </div>
 
     <div class="stage">
-      <canvas id="game" width="960" height="540"></canvas>
-
+      <canvas id="game" width="1024" height="576"></canvas>
       <div id="overlay" class="overlay">
-        <h1 id="ovTitle">Zombie Last Stand</h1>
+        <h1 id="ovTitle">Chibi Zombie Defense</h1>
         <p id="ovDesc">
-          Đứng chốt giữa bản đồ và tiêu diệt zombie tiến lại gần trước khi chúng chạm tới bạn.<br />
-          <strong>Chuột:</strong> Ngắm · <strong>Giữ chuột trái:</strong> Bắn · <strong>R:</strong> Nạp đạn
+          Điều khiển cô nàng đặc nhiệm đáng yêu vượt qua các đợt zombie đa dạng và mở rương săn súng <strong>Mythic</strong>!<br />
+          <strong>WASD:</strong> Di chuyển · <strong>Space:</strong> Lướt · <strong>Chuột:</strong> Ngắm & Bắn · <strong>R:</strong> Nạp đạn · <strong>1/2:</strong> Đổi súng
         </p>
         <button id="startBtn" class="btn">Bắt đầu chơi</button>
       </div>
     </div>
 
-    <div class="hint">Mẹo: Zombie đỏ (Nhanh) ít máu nhưng chạy gấp, Zombie tím (Tank) rất trâu — ưu tiên bắn chúng trước khi áp sát.</div>
+    <div class="hint">Chạm vào rương sáng màu để mở súng mới: Trắng (Common) · Xanh (Rare) · Tím (Epic) · Vàng (Legendary) · Hồng rực (Mythic)</div>
   </div>
 
   <script>
@@ -218,7 +217,8 @@
 
     const hpText = document.getElementById("hpText");
     const hpFill = document.getElementById("hpFill");
-    const ammoText = document.getElementById("ammoText");
+    const gunRarityLabel = document.getElementById("gunRarityLabel");
+    const gunText = document.getElementById("gunText");
     const waveText = document.getElementById("waveText");
     const scoreText = document.getElementById("scoreText");
     const overlay = document.getElementById("overlay");
@@ -228,21 +228,19 @@
 
     const W = canvas.width;
     const H = canvas.height;
-    const CX = W / 2;
-    const CY = H / 2;
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const audioCtx = AudioCtx ? new AudioCtx() : null;
 
-    function playTone(freqStart, freqEnd, dur, type = "square", vol = 0.08) {
+    function playTone(f1, f2, dur, type = "triangle", vol = 0.06) {
       if (!audioCtx) return;
       if (audioCtx.state === "suspended") audioCtx.resume();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freqStart, now);
-      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
       gain.gain.setValueAtTime(vol, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       osc.connect(gain);
@@ -251,67 +249,206 @@
       osc.stop(now + dur);
     }
 
+    const RARITIES = {
+      common:    { name: "Common",    color: "#e2e8f0", mult: 1.0,  weight: 50 },
+      rare:      { name: "Rare",      color: "#38bdf8", mult: 1.25, weight: 27 },
+      epic:      { name: "Epic",      color: "#c084fc", mult: 1.55, weight: 14 },
+      legendary: { name: "Legendary", color: "#fbbf24", mult: 1.95, weight: 7  },
+      mythic:    { name: "Mythic",    color: "#ff4d8d", mult: 2.5,  weight: 2  }
+    };
+
+    const GUN_TYPES = {
+      pistol:  { name: "Pistol",  dmg: 28, rate: 0.22, mag: 14, reload: 0.85, speed: 780, pellets: 1, spread: 0.03, color: "#94a3b8", length: 18, w: 6, rarityWeights: { common: 60, rare: 25, epic: 10, legendary: 4, mythic: 1 } },
+      smg:     { name: "SMG",     dmg: 18, rate: 0.09, mag: 32, reload: 1.1,  speed: 820, pellets: 1, spread: 0.09, color: "#64748b", length: 22, w: 7, rarityWeights: { common: 45, rare: 30, epic: 16, legendary: 7, mythic: 2 } },
+      shotgun: { name: "Shotgun", dmg: 18, rate: 0.52, mag: 8,  reload: 1.3,  speed: 720, pellets: 5, spread: 0.26, color: "#7c2d12", length: 24, w: 8, rarityWeights: { common: 35, rare: 32, epic: 20, legendary: 10, mythic: 3 } },
+      rifle:   { name: "Rifle",   dmg: 36, rate: 0.16, mag: 24, reload: 1.2,  speed: 900, pellets: 1, spread: 0.04, color: "#334155", length: 28, w: 7, rarityWeights: { common: 30, rare: 32, epic: 22, legendary: 12, mythic: 4 } },
+      lmg:     { name: "LMG",     dmg: 30, rate: 0.12, mag: 55, reload: 1.7,  speed: 850, pellets: 1, spread: 0.11, color: "#3f6212", length: 30, w: 9, rarityWeights: { common: 20, rare: 28, epic: 28, legendary: 18, mythic: 6 } },
+      plasma:  { name: "Plasma",  dmg: 54, rate: 0.26, mag: 16, reload: 1.25, speed: 940, pellets: 1, spread: 0.02, color: "#ec4899", length: 27, w: 9, pierce: true, rarityWeights: { common: 10, rare: 20, epic: 30, legendary: 25, mythic: 15 } }
+    };
+
+    function makeGun(typeKey, rarityKey) {
+      const base = GUN_TYPES[typeKey];
+      const rar = RARITIES[rarityKey];
+      return {
+        typeKey,
+        rarityKey,
+        name: base.name,
+        rarityName: rar.name,
+        color: rar.color,
+        bodyColor: base.color,
+        dmg: Math.round(base.dmg * rar.mult),
+        rate: Math.max(0.06, base.rate / (1 + (rar.mult - 1) * 0.25)),
+        mag: Math.round(base.mag * (1 + (rar.mult - 1) * 0.3)),
+        ammo: Math.round(base.mag * (1 + (rar.mult - 1) * 0.3)),
+        reload: Math.max(0.65, base.reload - (rar.mult - 1) * 0.08),
+        speed: base.speed,
+        pellets: base.pellets + (rarityKey === "mythic" && typeKey === "shotgun" ? 2 : 0),
+        spread: base.spread,
+        length: base.length,
+        w: base.w,
+        pierce: Boolean(base.pierce || rarityKey === "mythic")
+      };
+    }
+
+    function weightedPick(obj) {
+      const entries = Object.entries(obj);
+      const total = entries.reduce((s, [, w]) => s + w, 0);
+      let r = Math.random() * total;
+      for (const [k, w] of entries) {
+        r -= w;
+        if (r <= 0) return k;
+      }
+      return entries[0][0];
+    }
+
     const player = {
-      x: CX,
-      y: CY,
-      radius: 18,
+      x: W / 2,
+      y: H / 2,
+      radius: 17,
+      speed: 225,
       angle: 0,
       hp: 100,
       maxHp: 100,
-      ammo: 18,
-      maxAmmo: 18,
+      walkPhase: 0,
+      recoil: 0,
+      fireCd: 0,
       reloading: false,
       reloadTimer: 0,
-      reloadDuration: 1.05,
-      fireCooldown: 0,
-      fireRate: 0.14
+      dashTimer: 0,
+      dashCd: 0,
+      dashVx: 0,
+      dashVy: 0,
+      emote: "",
+      emoteTimer: 0,
+      inv: [makeGun("pistol", "common"), null],
+      slot: 0
     };
 
-    let bullets = [];
-    let zombies = [];
-    let particles = [];
-    let mouse = { x: CX + 120, y: CY };
+    const keys = {};
+    let mouse = { x: W / 2 + 120, y: H / 2 };
     let firing = false;
     let running = false;
+    let bullets = [];
+    let zombies = [];
+    let chests = [];
+    let particles = [];
+    let popups = [];
+    let poisonPools = [];
     let score = 0;
-    let bestScore = Number(localStorage.getItem("zombie_last_stand_best") || 0);
+    let bestScore = Number(localStorage.getItem("chibi_zombie_best") || 0);
     let wave = 1;
-    let zombiesToSpawn = 0;
+    let toSpawn = 0;
     let spawnTimer = 0;
+    let chestTimer = 9;
     let shake = 0;
-    let muzzleFlash = 0;
     let lastTime = 0;
 
+    // Decor tĩnh trên bản đồ nhiều màu sắc
+    const flowers = Array.from({ length: 40 }, () => ({
+      x: 40 + Math.random() * (W - 80),
+      y: 40 + Math.random() * (H - 80),
+      r: 3 + Math.random() * 4,
+      c: ["#ff8fab", "#fde047", "#7dd3fc", "#ffffff"][Math.floor(Math.random() * 4)]
+    }));
+
+    function currentGun() {
+      return player.inv[player.slot];
+    }
+
+    function showEmote(sym, dur = 1.1) {
+      player.emote = sym;
+      player.emoteTimer = dur;
+    }
+
+    function addPopup(x, y, text, color = "#fff") {
+      popups.push({ x, y, text, color, life: 1.25 });
+    }
+
     function updateHud() {
-      const hpClamped = Math.max(0, Math.ceil(player.hp));
-      hpText.textContent = `${hpClamped} / ${player.maxHp}`;
-      hpFill.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
-      ammoText.textContent = player.reloading ? "Đang nạp..." : `${player.ammo} / ${player.maxAmmo}`;
+      const hp = Math.max(0, Math.ceil(player.hp));
+      hpText.textContent = `${hp} / ${player.maxHp}`;
+      hpFill.style.width = `${(hp / player.maxHp) * 100}%`;
+
+      const g = currentGun();
+      gunRarityLabel.textContent = `${g.rarityName} [${player.slot + 1}/2]`;
+      gunRarityLabel.style.color = g.color;
+      gunText.textContent = player.reloading ? `${g.name} · Nạp...` : `${g.name} · ${g.ammo}/${g.mag}`;
+      gunText.style.color = g.color;
+
       waveText.textContent = wave;
       scoreText.textContent = `${score} / ${bestScore}`;
     }
 
     function startWave(n) {
       wave = n;
-      zombiesToSpawn = 6 + n * 4;
+      toSpawn = 8 + n * 4;
       spawnTimer = 0.4;
+      if (n % 2 === 0) spawnChest(true);
+      addPopup(W / 2, H / 2 - 60, `WAVE ${n}!`, "#fde047");
+      updateHud();
+    }
+
+    function spawnChest(bonus = false) {
+      if (chests.length >= 4) return;
+      chests.push({
+        x: 90 + Math.random() * (W - 180),
+        y: 90 + Math.random() * (H - 180),
+        bonus,
+        pulse: Math.random() * Math.PI * 2,
+        life: 24
+      });
+    }
+
+    function openChest(ch) {
+      const gunPool = { pistol: 18, smg: 24, shotgun: 22, rifle: 20, lmg: 10, plasma: 6 };
+      if (ch.bonus) { gunPool.rifle += 8; gunPool.lmg += 8; gunPool.plasma += 10; }
+      const typeKey = weightedPick(gunPool);
+
+      const rw = { ...GUN_TYPES[typeKey].rarityWeights };
+      if (wave >= 3) { rw.epic += 6; rw.legendary += 4; }
+      if (wave >= 5 || ch.bonus) { rw.legendary += 6; rw.mythic += 4; }
+      const rarityKey = weightedPick(rw);
+
+      const newGun = makeGun(typeKey, rarityKey);
+      const emptyIdx = player.inv.findIndex(s => s === null);
+      if (emptyIdx !== -1) {
+        player.inv[emptyIdx] = newGun;
+        player.slot = emptyIdx;
+      } else {
+        player.inv[player.slot] = newGun;
+      }
+
+      player.reloading = false;
+      player.hp = Math.min(player.maxHp, player.hp + 15);
+      showEmote(rarityKey === "mythic" || rarityKey === "legendary" ? "★" : "♥", 1.3);
+      addPopup(ch.x, ch.y - 18, `+${newGun.rarityName} ${newGun.name}`, newGun.color);
+      burst(ch.x, ch.y, newGun.color, 18);
+      playTone(440, 880, 0.16, "triangle", 0.08);
       updateHud();
     }
 
     function startGame() {
+      player.x = W / 2;
+      player.y = H / 2;
       player.hp = player.maxHp;
-      player.ammo = player.maxAmmo;
+      player.inv = [makeGun("pistol", "common"), null];
+      player.slot = 0;
       player.reloading = false;
-      player.reloadTimer = 0;
-      player.fireCooldown = 0;
+      player.dashTimer = 0;
+      player.dashCd = 0;
+      player.emote = "";
       bullets = [];
       zombies = [];
+      chests = [];
       particles = [];
+      popups = [];
+      poisonPools = [];
       score = 0;
       shake = 0;
-      muzzleFlash = 0;
+      chestTimer = 6;
       running = true;
       overlay.classList.add("hidden");
+      spawnChest(false);
       startWave(1);
       lastTime = performance.now();
       requestAnimationFrame(loop);
@@ -321,130 +458,167 @@
       running = false;
       if (score > bestScore) {
         bestScore = score;
-        localStorage.setItem("zombie_last_stand_best", String(bestScore));
+        localStorage.setItem("chibi_zombie_best", String(bestScore));
       }
       updateHud();
-      ovTitle.textContent = "Thất thủ!";
-      ovDesc.innerHTML = `Bạn đã trụ tới <strong>Wave ${wave}</strong> và đạt <strong>${score} điểm</strong> (Kỷ lục: ${bestScore}).`;
+      ovTitle.textContent = "Hết máu rồi!";
+      ovDesc.innerHTML = `Bạn đã trụ tới <strong>Wave ${wave}</strong> · Điểm: <strong>${score}</strong> (Kỷ lục: ${bestScore}).`;
       startBtn.textContent = "Chơi lại";
       overlay.classList.remove("hidden");
     }
 
-    function triggerReload() {
-      if (!running || player.reloading || player.ammo === player.maxAmmo) return;
+    function reload() {
+      const g = currentGun();
+      if (!running || player.reloading || g.ammo === g.mag) return;
       player.reloading = true;
-      player.reloadTimer = player.reloadDuration;
-      playTone(320, 520, 0.14, "triangle", 0.06);
+      player.reloadTimer = g.reload;
+      showEmote("!", g.reload);
+      playTone(320, 480, 0.12, "triangle", 0.06);
       updateHud();
     }
 
     function shoot() {
-      if (!running || player.reloading || player.fireCooldown > 0) return;
-      if (player.ammo <= 0) {
-        triggerReload();
-        return;
+      const g = currentGun();
+      if (!running || player.reloading || player.fireCd > 0) return;
+      if (g.ammo <= 0) { reload(); return; }
+
+      g.ammo--;
+      player.fireCd = g.rate;
+      player.recoil = Math.min(8, g.w);
+
+      for (let i = 0; i < g.pellets; i++) {
+        const a = player.angle + (Math.random() - 0.5) * g.spread;
+        bullets.push({
+          x: player.x + Math.cos(player.angle) * (18 + g.length * 0.6),
+          y: player.y + Math.sin(player.angle) * (18 + g.length * 0.6),
+          vx: Math.cos(a) * g.speed,
+          vy: Math.sin(a) * g.speed,
+          dmg: g.dmg,
+          color: g.color,
+          pierce: g.pierce,
+          hitSet: new Set(),
+          life: 1.1
+        });
       }
-      player.ammo--;
-      player.fireCooldown = player.fireRate;
-      muzzleFlash = 0.05;
 
-      const spread = (Math.random() - 0.5) * 0.045;
-      const a = player.angle + spread;
-      const speed = 780;
-      bullets.push({
-        x: player.x + Math.cos(a) * 28,
-        y: player.y + Math.sin(a) * 28,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed,
-        dmg: 34,
-        life: 1.3
-      });
-
-      playTone(540, 140, 0.06, "sawtooth", 0.05);
-      if (player.ammo === 0) triggerReload();
+      playTone(g.typeKey === "plasma" ? 720 : 480, 140, 0.055, "sawtooth", 0.04);
+      if (g.ammo === 0) reload();
       updateHud();
     }
 
     function spawnZombie() {
       const side = Math.floor(Math.random() * 4);
-      let x, y;
-      const margin = 28;
-      if (side === 0) { x = Math.random() * W; y = -margin; }
-      else if (side === 1) { x = W + margin; y = Math.random() * H; }
-      else if (side === 2) { x = Math.random() * W; y = H + margin; }
-      else { x = -margin; y = Math.random() * H; }
+      const m = 36;
+      let x = 0, y = 0;
+      if (side === 0) { x = Math.random() * W; y = -m; }
+      else if (side === 1) { x = W + m; y = Math.random() * H; }
+      else if (side === 2) { x = Math.random() * W; y = H + m; }
+      else { x = -m; y = Math.random() * H; }
 
-      const roll = Math.random();
-      let type = "normal";
-      let hp = 68 + wave * 12;
-      let speed = 52 + Math.min(48, wave * 4);
-      let radius = 16;
-      let color = "#4ade80";
-      let dmg = 10;
-      let pts = 10;
+      const r = Math.random();
+      let type = "wanderer", hp = 56 + wave * 10, spd = 56 + Math.min(40, wave * 3), rad = 16, dmg = 9, pts = 10;
 
-      if (wave >= 2 && roll < 0.28) {
-        type = "runner";
-        hp = 40 + wave * 6;
-        speed = 96 + Math.min(60, wave * 5);
-        radius = 13;
-        color = "#f87171";
-        dmg = 8;
-        pts = 15;
-      } else if (wave >= 3 && roll > 0.82) {
-        type = "tank";
-        hp = 180 + wave * 32;
-        speed = 36 + Math.min(20, wave * 2);
-        radius = 23;
-        color = "#a78bfa";
-        dmg = 20;
-        pts = 30;
+      if (wave >= 2 && r < 0.24) {
+        type = "schoolgirl"; hp = 42 + wave * 8; spd = 95 + Math.min(50, wave * 4); rad = 15; dmg = 8; pts = 15;
+      } else if (wave >= 2 && r >= 0.24 && r < 0.42) {
+        type = "feral"; hp = 36 + wave * 6; spd = 115 + Math.min(55, wave * 4); rad = 14; dmg = 10; pts = 18;
+      } else if (wave >= 3 && r >= 0.42 && r < 0.56) {
+        type = "bloater"; hp = 95 + wave * 16; spd = 48; rad = 21; dmg = 12; pts = 22;
+      } else if (wave >= 3 && r >= 0.56 && r < 0.70) {
+        type = "hazmat"; hp = 120 + wave * 20; spd = 46; rad = 18; dmg = 14; pts = 25;
+      } else if (wave >= 4 && r > 0.88) {
+        type = "titan"; hp = 260 + wave * 45; spd = 38; rad = 28; dmg = 22; pts = 50;
       }
 
-      zombies.push({ x, y, type, hp, maxHp: hp, speed, radius, color, dmg, pts, hitFlash: 0, atkCd: 0 });
+      zombies.push({ x, y, type, hp, maxHp: hp, speed: spd, radius: rad, dmg, pts, phase: Math.random() * 6, hit: 0, atkCd: 0 });
     }
 
-    function burst(x, y, color, count = 7) {
+    function burst(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
-        const spd = 60 + Math.random() * 140;
-        particles.push({
-          x, y,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          life: 0.22 + Math.random() * 0.2,
-          color
-        });
+        const s = 55 + Math.random() * 145;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.25 + Math.random() * 0.25, color });
       }
     }
 
     function update(dt) {
+      if (player.fireCd > 0) player.fireCd -= dt;
+      if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - dt * 32);
+      if (player.dashCd > 0) player.dashCd -= dt;
+      if (player.emoteTimer > 0) player.emoteTimer -= dt;
+      if (shake > 0) shake = Math.max(0, shake - dt * 24);
+
+      let mx = 0, my = 0;
+      if (keys["w"] || keys["arrowup"]) my -= 1;
+      if (keys["s"] || keys["arrowdown"]) my += 1;
+      if (keys["a"] || keys["arrowleft"]) mx -= 1;
+      if (keys["d"] || keys["arrowright"]) mx += 1;
+
+      if (player.dashTimer > 0) {
+        player.dashTimer -= dt;
+        player.x += player.dashVx * dt;
+        player.y += player.dashVy * dt;
+      } else if (mx !== 0 || my !== 0) {
+        const len = Math.hypot(mx, my);
+        player.x += (mx / len) * player.speed * dt;
+        player.y += (my / len) * player.speed * dt;
+        player.walkPhase += dt * 13;
+      }
+
+      player.x = Math.max(24, Math.min(W - 24, player.x));
+      player.y = Math.max(24, Math.min(H - 24, player.y));
       player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-      if (player.fireCooldown > 0) player.fireCooldown -= dt;
-      if (muzzleFlash > 0) muzzleFlash -= dt;
-      if (shake > 0) shake = Math.max(0, shake - dt * 28);
 
       if (player.reloading) {
         player.reloadTimer -= dt;
         if (player.reloadTimer <= 0) {
           player.reloading = false;
-          player.ammo = player.maxAmmo;
+          currentGun().ammo = currentGun().mag;
           updateHud();
         }
       }
 
       if (firing) shoot();
 
-      if (zombiesToSpawn > 0) {
+      chestTimer -= dt;
+      if (chestTimer <= 0) {
+        spawnChest(false);
+        chestTimer = 11 + Math.random() * 5;
+      }
+
+      for (let i = chests.length - 1; i >= 0; i--) {
+        const ch = chests[i];
+        ch.pulse += dt * 4;
+        ch.life -= dt;
+        if (Math.hypot(player.x - ch.x, player.y - ch.y) < player.radius + 20) {
+          openChest(ch);
+          chests.splice(i, 1);
+          continue;
+        }
+        if (ch.life <= 0) chests.splice(i, 1);
+      }
+
+      if (toSpawn > 0) {
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnZombie();
-          zombiesToSpawn--;
-          spawnTimer = Math.max(0.28, 1.05 - wave * 0.06);
+          toSpawn--;
+          spawnTimer = Math.max(0.28, 1.0 - wave * 0.06);
         }
       } else if (zombies.length === 0) {
         player.hp = Math.min(player.maxHp, player.hp + 15);
         startWave(wave + 1);
+      }
+
+      for (let i = poisonPools.length - 1; i >= 0; i--) {
+        const pp = poisonPools[i];
+        pp.life -= dt;
+        if (Math.hypot(player.x - pp.x, player.y - pp.y) < pp.r) {
+          player.hp -= 14 * dt;
+          if (player.hp <= 0) { gameOver(); return; }
+          updateHud();
+        }
+        if (pp.life <= 0) poisonPools.splice(i, 1);
       }
 
       for (let i = bullets.length - 1; i >= 0; i--) {
@@ -456,148 +630,273 @@
           bullets.splice(i, 1);
           continue;
         }
+        let remove = false;
         for (let j = zombies.length - 1; j >= 0; j--) {
           const z = zombies[j];
-          const dx = b.x - z.x;
-          const dy = b.y - z.y;
-          if (dx * dx + dy * dy <= (z.radius + 4) * (z.radius + 4)) {
+          if (b.hitSet.has(z)) continue;
+          if (Math.hypot(b.x - z.x, b.y - z.y) <= z.radius + 4) {
+            b.hitSet.add(z);
             z.hp -= b.dmg;
-            z.hitFlash = 0.08;
-            burst(b.x, b.y, z.color, 5);
-            bullets.splice(i, 1);
+            z.hit = 0.08;
+            burst(b.x, b.y, b.color, 4);
             if (z.hp <= 0) {
               score += z.pts;
-              burst(z.x, z.y, z.color, 14);
-              playTone(180, 70, 0.08, "triangle", 0.06);
+              if (z.type === "bloater") poisonPools.push({ x: z.x, y: z.y, r: 46, life: 4.5 });
+              if (z.type === "titan") spawnChest(true);
+              burst(z.x, z.y, z.type === "bloater" ? "#84cc16" : "#fb7185", 12);
+              playTone(200, 80, 0.08, "triangle", 0.05);
               zombies.splice(j, 1);
               updateHud();
-            } else {
-              playTone(260, 180, 0.03, "square", 0.025);
             }
-            break;
+            if (!b.pierce) { remove = true; break; }
           }
         }
+        if (remove) bullets.splice(i, 1);
       }
 
-      for (let i = zombies.length - 1; i >= 0; i--) {
-        const z = zombies[i];
-        if (z.hitFlash > 0) z.hitFlash -= dt;
+      for (const z of zombies) {
+        z.phase += dt * (z.type === "feral" ? 14 : 7);
+        if (z.hit > 0) z.hit -= dt;
         if (z.atkCd > 0) z.atkCd -= dt;
         const dx = player.x - z.x;
         const dy = player.y - z.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const stopDist = player.radius + z.radius + 2;
-
-        if (dist > stopDist) {
-          z.x += (dx / dist) * z.speed * dt;
-          z.y += (dy / dist) * z.speed * dt;
+        const d = Math.hypot(dx, dy) || 1;
+        const stop = player.radius + z.radius;
+        if (d > stop) {
+          const zig = z.type === "feral" ? Math.sin(z.phase) * 0.45 : 0;
+          const ang = Math.atan2(dy, dx) + zig;
+          z.x += Math.cos(ang) * z.speed * dt;
+          z.y += Math.sin(ang) * z.speed * dt;
         } else if (z.atkCd <= 0) {
           player.hp -= z.dmg;
           z.atkCd = 0.85;
-          shake = 7;
-          burst(player.x - (dx / dist) * 14, player.y - (dy / dist) * 14, "#ef4444", 8);
-          playTone(120, 55, 0.12, "sawtooth", 0.09);
+          shake = z.type === "titan" ? 10 : 6;
+          burst(player.x, player.y, "#ff4d6d", 8);
+          playTone(130, 60, 0.1, "sawtooth", 0.07);
           updateHud();
-          if (player.hp <= 0) {
-            gameOver();
-            return;
-          }
+          if (player.hp <= 0) { gameOver(); return; }
         }
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
         if (p.life <= 0) particles.splice(i, 1);
       }
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 28 * dt; p.life -= dt;
+        if (p.life <= 0) popups.splice(i, 1);
+      }
+    }
+
+    function drawMap() {
+      // Nền sân trường / phố rực rỡ nhiều màu
+      ctx.fillStyle = "#4fa86c";
+      ctx.fillRect(0, 0, W, H);
+
+      // Các mảng gạch lát sáng và đường chữ thập
+      ctx.fillStyle = "#f4e1c1";
+      ctx.fillRect(W / 2 - 90, 0, 180, H);
+      ctx.fillRect(0, H / 2 - 80, W, 160);
+
+      // Sân trung tâm
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 130, 0, Math.PI * 2);
+      ctx.fillStyle = "#fde68a";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.stroke();
+
+      // Vạch kẻ hồng/xanh vui nhộn
+      ctx.strokeStyle = "rgba(255, 77, 141, 0.35)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      // Hoa nhỏ rải rác
+      for (const f of flowers) {
+        ctx.fillStyle = f.c;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawAnimeGirl() {
+      const swing = Math.sin(player.walkPhase) * 4;
+      const g = currentGun();
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      // Bóng dưới chân
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 16, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(player.angle);
+
+      // Hai bím tóc anime đung đưa phía sau
+      ctx.fillStyle = "#ff7aa2";
+      ctx.beginPath();
+      ctx.ellipse(-13, -11 + swing * 0.4, 9, 5, 0.35, 0, Math.PI * 2);
+      ctx.ellipse(-13, 11 - swing * 0.4, 9, 5, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Váy xếp ly / thân áo thủy thủ
+      ctx.fillStyle = "#1e3a8a";
+      ctx.beginPath();
+      ctx.arc(-2, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(2, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Súng đang cầm (đổi hình theo loại + độ hiếm)
+      ctx.fillStyle = g.bodyColor;
+      ctx.fillRect(6 - player.recoil, -g.w / 2, g.length, g.w);
+      ctx.fillStyle = g.color;
+      ctx.fillRect(10 - player.recoil, -g.w / 2, 6, g.w);
+
+      // Đầu anime cute + tóc + nơ đỏ + tai nghe
+      ctx.fillStyle = "#ffe4d6";
+      ctx.beginPath();
+      ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ff5d8f";
+      ctx.beginPath();
+      ctx.arc(-2, 0, 11, Math.PI * 0.55, Math.PI * 1.45);
+      ctx.fill();
+
+      // Nơ tóc lớn
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(-10, -7, 5, 6);
+      ctx.fillRect(-10, 1, 5, 6);
+
+      ctx.restore();
+
+      // Biểu cảm nhỏ trên đầu
+      if (player.emoteTimer > 0 && player.emote) {
+        ctx.font = "bold 16px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(player.emote, player.x, player.y - 26);
+      }
+    }
+
+    function drawZombie(z) {
+      const sway = Math.sin(z.phase) * 3;
+      ctx.save();
+      ctx.translate(z.x, z.y);
+      ctx.rotate(Math.atan2(player.y - z.y, player.x - z.x));
+
+      const palette = {
+        wanderer:   { body: "#475569", head: "#65a30d", arm: "#65a30d" },
+        schoolgirl: { body: "#1d4ed8", head: "#84cc16", arm: "#84cc16" },
+        feral:      { body: "#991b1b", head: "#ef4444", arm: "#dc2626" },
+        bloater:    { body: "#4d7c0f", head: "#a3e635", arm: "#84cc16" },
+        hazmat:     { body: "#ca8a04", head: "#fef08a", arm: "#eab308" },
+        titan:      { body: "#4c1d95", head: "#7c3aed", arm: "#6d28d9" }
+      }[z.type];
+
+      const bodyC = z.hit > 0 ? "#ffffff" : palette.body;
+      const headC = z.hit > 0 ? "#ffffff" : palette.head;
+
+      // Hai tay vươn về trước
+      ctx.fillStyle = z.hit > 0 ? "#fff" : palette.arm;
+      ctx.fillRect(z.radius * 0.2, -z.radius * 0.8 + sway * 0.4, z.radius * 0.9, 6);
+      ctx.fillRect(z.radius * 0.2, z.radius * 0.8 - 6 - sway * 0.4, z.radius * 0.9, 6);
+
+      // Thân & đầu
+      ctx.fillStyle = bodyC;
+      ctx.beginPath();
+      ctx.arc(0, 0, z.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#111827";
+      ctx.stroke();
+
+      ctx.fillStyle = headC;
+      ctx.beginPath();
+      ctx.arc(z.radius * 0.12, 0, z.radius * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // Thanh HP trên đầu zombie
+      const bw = Math.max(30, z.radius * 2);
+      const bx = z.x - bw / 2;
+      const by = z.y - z.radius - 10;
+      const ratio = Math.max(0, z.hp / z.maxHp);
+      ctx.fillStyle = "rgba(0,0,0,0.65)";
+      ctx.fillRect(bx, by, bw, 5);
+      ctx.fillStyle = ratio > 0.5 ? "#22c55e" : ratio > 0.25 ? "#f59e0b" : "#ef4444";
+      ctx.fillRect(bx, by, bw * ratio, 5);
     }
 
     function draw() {
       ctx.save();
-      if (shake > 0) {
-        ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+      drawMap();
+
+      // Vũng độc của Bloater
+      for (const pp of poisonPools) {
+        ctx.fillStyle = "rgba(132, 204, 22, 0.32)";
+        ctx.beginPath();
+        ctx.arc(pp.x, pp.y, pp.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      ctx.fillStyle = "#18201b";
-      ctx.fillRect(0, 0, W, H);
-
-      // Subtle arena grid
-      ctx.strokeStyle = "rgba(255,255,255,0.035)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= W; x += 48) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      // Rương loot
+      for (const ch of chests) {
+        const s = 1 + Math.sin(ch.pulse) * 0.08;
+        ctx.save();
+        ctx.translate(ch.x, ch.y);
+        ctx.scale(s, s);
+        ctx.fillStyle = ch.bonus ? "rgba(255,77,141,0.28)" : "rgba(251,191,36,0.25)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ch.bonus ? "#ec4899" : "#f59e0b";
+        ctx.fillRect(-13, -10, 26, 20);
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(-13, -2, 26, 4);
+        ctx.fillRect(-3, -4, 6, 8);
+        ctx.restore();
       }
-      for (let y = 0; y <= H; y += 48) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
 
-      // Sandbag / stand circle
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, 44, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.1)";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Particles
+      // Hạt hiệu ứng
       for (const p of particles) {
-        ctx.globalAlpha = Math.max(0, p.life * 2.5);
+        ctx.globalAlpha = Math.max(0, p.life * 2);
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+        ctx.fillRect(p.x - 2.5, p.y - 2.5, 5, 5);
       }
       ctx.globalAlpha = 1;
 
-      // Bullets
-      ctx.fillStyle = "#fde047";
+      // Đạn
       for (const b of bullets) {
+        ctx.fillStyle = b.color;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, 3.2, 0, Math.PI * 2);
+        ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Zombies + HP bars
-      for (const z of zombies) {
-        ctx.beginPath();
-        ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
-        ctx.fillStyle = z.hitFlash > 0 ? "#ffffff" : z.color;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#0e1210";
-        ctx.stroke();
+      for (const z of zombies) drawZombie(z);
+      drawAnimeGirl();
 
-        // HP bar above zombie
-        const bw = z.radius * 2.1;
-        const bh = 5;
-        const bx = z.x - bw / 2;
-        const by = z.y - z.radius - 11;
-        const ratio = Math.max(0, z.hp / z.maxHp);
-        ctx.fillStyle = "rgba(0,0,0,0.65)";
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = ratio > 0.5 ? "#22c55e" : ratio > 0.25 ? "#f59e0b" : "#ef4444";
-        ctx.fillRect(bx, by, bw * ratio, bh);
+      // Chữ nổi pop-up
+      ctx.font = "bold 14px system-ui";
+      ctx.textAlign = "center";
+      for (const p of popups) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
       }
-
-      // Player
-      ctx.save();
-      ctx.translate(player.x, player.y);
-      ctx.rotate(player.angle);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(6, -5, 24, 10);
-      if (muzzleFlash > 0) {
-        ctx.beginPath();
-        ctx.arc(32, 0, 8, 0, Math.PI * 2);
-        ctx.fillStyle = "#fef08a";
-        ctx.fill();
-      }
-      ctx.beginPath();
-      ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#0f172a";
-      ctx.stroke();
-      ctx.restore();
+      ctx.globalAlpha = 1;
 
       ctx.restore();
     }
@@ -626,7 +925,25 @@
     });
     window.addEventListener("mouseup", () => { firing = false; });
     window.addEventListener("keydown", e => {
-      if (e.key.toLowerCase() === "r") triggerReload();
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === "r") reload();
+      if (k === "1" && player.inv[0]) { player.slot = 0; player.reloading = false; updateHud(); }
+      if (k === "2" && player.inv[1]) { player.slot = 1; player.reloading = false; updateHud(); }
+      if (k === " " && running && player.dashCd <= 0) {
+        const ang = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+        player.dashVx = Math.cos(ang) * 620;
+        player.dashVy = Math.sin(ang) * 620;
+        player.dashTimer = 0.14;
+        player.dashCd = 1.1;
+        burst(player.x, player.y, "#ff8fab", 8);
+      }
+    });
+    window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener("wheel", () => {
+      if (!running) return;
+      const next = player.slot === 0 ? 1 : 0;
+      if (player.inv[next]) { player.slot = next; player.reloading = false; updateHud(); }
     });
     startBtn.addEventListener("click", startGame);
 
