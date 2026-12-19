@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Chibi Zombie Defense</title>
   <style>
     :root {
@@ -17,16 +17,21 @@
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
+      width: 100%;
       background: radial-gradient(circle at top, #2c2544, var(--bg) 75%);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
     }
 
     .wrap {
@@ -34,31 +39,32 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      padding: 10px;
-      gap: 8px;
+      min-height: 100dvh;
+      padding: 8px;
+      gap: 6px;
     }
 
     .hud {
       width: min(1024px, 100%);
       display: grid;
       grid-template-columns: 1.4fr 1.2fr 0.7fr 0.9fr;
-      gap: 8px;
+      gap: 6px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
+      border-radius: 10px;
+      padding: 6px 10px;
       align-items: center;
+      z-index: 5;
     }
 
     .hp-wrap {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .hud-label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       letter-spacing: 0.3px;
       text-transform: uppercase;
@@ -66,7 +72,7 @@
 
     .hp-bar {
       width: 100%;
-      height: 13px;
+      height: 11px;
       background: #120f1c;
       border: 1px solid #352d4d;
       border-radius: 999px;
@@ -84,14 +90,14 @@
       text-align: center;
       background: #181426;
       border: 1px solid #2e2745;
-      border-radius: 8px;
-      padding: 5px 8px;
+      border-radius: 7px;
+      padding: 4px 6px;
     }
 
     .stat-val {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -100,10 +106,10 @@
     .stage {
       position: relative;
       width: min(1024px, 100%);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       border: 2px solid var(--border);
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
       line-height: 0;
     }
 
@@ -119,22 +125,23 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(20, 16, 33, 0.84);
+      background: rgba(20, 16, 33, 0.86);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
-      gap: 12px;
-      line-height: 1.5;
+      padding: 18px;
+      gap: 10px;
+      line-height: 1.45;
+      z-index: 20;
     }
 
     .overlay.hidden { display: none; }
 
     .overlay h1 {
       margin: 0;
-      font-size: 36px;
+      font-size: clamp(22px, 4vw, 36px);
       color: #ff77a9;
       text-shadow: 0 4px 16px rgba(255, 77, 141, 0.4);
     }
@@ -143,15 +150,15 @@
       margin: 0;
       color: #dfd7f3;
       max-width: 540px;
-      font-size: 14px;
+      font-size: clamp(12px, 2vw, 14px);
     }
 
     .btn {
-      margin-top: 6px;
+      margin-top: 4px;
       font: inherit;
       font-weight: 700;
-      font-size: 16px;
-      padding: 12px 30px;
+      font-size: 15px;
+      padding: 10px 26px;
       border-radius: 10px;
       border: none;
       background: linear-gradient(135deg, #ff4d8d, #ff7a59);
@@ -165,17 +172,168 @@
     .btn:active { transform: translateY(1px); }
 
     .hint {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       text-align: center;
     }
 
-    @media (max-width: 720px) {
-      .hud { grid-template-columns: 1fr 1fr; }
+    /* Mobile Controls Overlay */
+    .mobile-controls {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    body.is-mobile .mobile-controls {
+      display: block;
+    }
+
+    body.is-mobile .hint {
+      display: none;
+    }
+
+    .joy-base {
+      position: absolute;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      pointer-events: auto;
+      touch-action: none;
+      backdrop-filter: blur(2px);
+    }
+
+    .joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 50px;
+      height: 50px;
+      margin-left: -25px;
+      margin-top: -25px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff8fab, #ff4d8d);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .action-pad {
+      position: absolute;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .m-btn {
+      pointer-events: auto;
+      touch-action: none;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      font-size: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .m-btn:active, .m-btn.active {
+      transform: scale(0.92);
+      filter: brightness(1.18);
+    }
+
+    .btn-fire {
+      width: 84px;
+      height: 84px;
+      background: radial-gradient(circle at 35% 35%, #ff758f, #e11d48);
+      font-size: 14px;
+    }
+
+    .btn-sub {
+      width: 52px;
+      height: 52px;
+      background: rgba(33, 29, 48, 0.78);
+    }
+
+    .btn-dash {
+      background: rgba(56, 189, 248, 0.72);
+    }
+
+    .btn-swap {
+      background: rgba(192, 132, 252, 0.72);
+    }
+
+    /* Nhắc xoay ngang màn hình khi ở chế độ dọc trên điện thoại */
+    .rotate-notice {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #141021;
+      color: #fff8fb;
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    .rotate-icon {
+      font-size: 52px;
+      animation: rotHint 1.8s ease-in-out infinite;
+    }
+
+    @keyframes rotHint {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-90deg); }
+    }
+
+    body.is-mobile.is-portrait .rotate-notice {
+      display: flex;
+    }
+
+    /* Tối ưu khung hình khi điện thoại xoay ngang */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .wrap { padding: 4px; gap: 4px; }
+      .hud { padding: 4px 8px; }
+      .stage { width: auto; height: calc(100dvh - 56px); max-width: 100%; }
+      canvas { height: 100%; width: auto; }
+    }
+
+    @media (max-width: 640px) {
+      .hud { grid-template-columns: 1.3fr 1.1fr 0.6fr 0.9fr; }
     }
   </style>
 </head>
 <body>
+  <div class="rotate-notice">
+    <div class="rotate-icon">📱</div>
+    <h2 style="margin:0;color:#ff77a9;">Xoay ngang màn hình để chơi</h2>
+    <p style="margin:0;color:#b8aecf;font-size:14px;max-width:280px;">
+      Trò chơi được tối ưu cho chế độ nằm ngang (Landscape) để hiện đầy đủ joystick và nút bắn.
+    </p>
+  </div>
+
   <div class="wrap">
     <div class="hud">
       <div class="hp-wrap">
@@ -201,14 +359,31 @@
       <div id="overlay" class="overlay">
         <h1 id="ovTitle">Chibi Zombie Defense</h1>
         <p id="ovDesc">
-          Điều khiển cô nàng đặc nhiệm đáng yêu vượt qua các đợt zombie đa dạng và mở rương săn súng <strong>Mythic</strong>!<br />
-          <strong>WASD:</strong> Di chuyển · <strong>Space:</strong> Lướt · <strong>Chuột:</strong> Ngắm & Bắn · <strong>R:</strong> Nạp đạn · <strong>1/2:</strong> Đổi súng
+          Điều khiển cô nàng đặc nhiệm vượt qua các đợt zombie và mở rương săn súng <strong>Mythic</strong>!<br />
+          <strong>PC:</strong> WASD · Space lướt · Chuột ngắm/bắn · R nạp · 1/2 đổi súng<br />
+          <strong>Mobile:</strong> Joystick trái · Nút BẮN phải (tự khóa mục tiêu gần nhất)
         </p>
         <button id="startBtn" class="btn">Bắt đầu chơi</button>
       </div>
     </div>
 
     <div class="hint">Chạm vào rương sáng màu để mở súng mới: Trắng (Common) · Xanh (Rare) · Tím (Epic) · Vàng (Legendary) · Hồng rực (Mythic)</div>
+  </div>
+
+  <div class="mobile-controls" id="mobileControls">
+    <div class="joy-base" id="joyBase">
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+    <div class="action-pad">
+      <div class="action-row">
+        <button class="m-btn btn-sub btn-swap" id="btnSwap" type="button">1/2</button>
+        <button class="m-btn btn-sub btn-dash" id="btnDash" type="button">LƯỚT</button>
+      </div>
+      <div class="action-row">
+        <button class="m-btn btn-sub" id="btnReload" type="button">R</button>
+        <button class="m-btn btn-fire" id="btnFire" type="button">BẮN</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -225,6 +400,28 @@
     const ovTitle = document.getElementById("ovTitle");
     const ovDesc = document.getElementById("ovDesc");
     const startBtn = document.getElementById("startBtn");
+
+    const joyBase = document.getElementById("joyBase");
+    const joyKnob = document.getElementById("joyKnob");
+    const btnFire = document.getElementById("btnFire");
+    const btnReload = document.getElementById("btnReload");
+    const btnDash = document.getElementById("btnDash");
+    const btnSwap = document.getElementById("btnSwap");
+
+    // Phát hiện thiết bị cảm ứng / mobile
+    const isMobile = (
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      (window.matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0)
+    );
+    if (isMobile) document.body.classList.add("is-mobile");
+
+    function updateOrientationClass() {
+      const isPortrait = window.innerHeight > window.innerWidth;
+      document.body.classList.toggle("is-portrait", isPortrait);
+    }
+    updateOrientationClass();
+    window.addEventListener("resize", updateOrientationClass);
+    window.addEventListener("orientationchange", updateOrientationClass);
 
     const W = canvas.width;
     const H = canvas.height;
@@ -325,6 +522,7 @@
     };
 
     const keys = {};
+    const joy = { active: false, id: null, dx: 0, dy: 0 };
     let mouse = { x: W / 2 + 120, y: H / 2 };
     let firing = false;
     let running = false;
@@ -342,8 +540,8 @@
     let chestTimer = 9;
     let shake = 0;
     let lastTime = 0;
+    let aimTarget = null;
 
-    // Decor tĩnh trên bản đồ nhiều màu sắc
     const flowers = Array.from({ length: 40 }, () => ({
       x: 40 + Math.random() * (W - 80),
       y: 40 + Math.random() * (H - 80),
@@ -351,9 +549,7 @@
       c: ["#ff8fab", "#fde047", "#7dd3fc", "#ffffff"][Math.floor(Math.random() * 4)]
     }));
 
-    function currentGun() {
-      return player.inv[player.slot];
-    }
+    function currentGun() { return player.inv[player.slot]; }
 
     function showEmote(sym, dur = 1.1) {
       player.emote = sym;
@@ -427,7 +623,15 @@
       updateHud();
     }
 
+    function tryLockLandscape() {
+      if (!isMobile) return;
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    }
+
     function startGame() {
+      tryLockLandscape();
       player.x = W / 2;
       player.y = H / 2;
       player.hp = player.maxHp;
@@ -446,6 +650,7 @@
       score = 0;
       shake = 0;
       chestTimer = 6;
+      aimTarget = null;
       running = true;
       overlay.classList.add("hidden");
       spawnChest(false);
@@ -456,6 +661,7 @@
 
     function gameOver() {
       running = false;
+      firing = false;
       if (score > bestScore) {
         bestScore = score;
         localStorage.setItem("chibi_zombie_best", String(bestScore));
@@ -475,6 +681,42 @@
       showEmote("!", g.reload);
       playTone(320, 480, 0.12, "triangle", 0.06);
       updateHud();
+    }
+
+    function swapGun() {
+      if (!running) return;
+      const next = player.slot === 0 ? 1 : 0;
+      if (player.inv[next]) {
+        player.slot = next;
+        player.reloading = false;
+        updateHud();
+      }
+    }
+
+    function doDash() {
+      if (!running || player.dashCd > 0) return;
+      let ang = player.angle;
+      if (isMobile && (Math.abs(joy.dx) > 0.15 || Math.abs(joy.dy) > 0.15)) {
+        ang = Math.atan2(joy.dy, joy.dx);
+      }
+      player.dashVx = Math.cos(ang) * 620;
+      player.dashVy = Math.sin(ang) * 620;
+      player.dashTimer = 0.14;
+      player.dashCd = 1.1;
+      burst(player.x, player.y, "#ff8fab", 8);
+    }
+
+    function findNearestZombie() {
+      let best = null;
+      let bestDist = Infinity;
+      for (const z of zombies) {
+        const d = Math.hypot(z.x - player.x, z.y - player.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = z;
+        }
+      }
+      return best;
     }
 
     function shoot() {
@@ -554,12 +796,17 @@
       if (keys["a"] || keys["arrowleft"]) mx -= 1;
       if (keys["d"] || keys["arrowright"]) mx += 1;
 
+      if (isMobile && joy.active) {
+        mx = joy.dx;
+        my = joy.dy;
+      }
+
       if (player.dashTimer > 0) {
         player.dashTimer -= dt;
         player.x += player.dashVx * dt;
         player.y += player.dashVy * dt;
-      } else if (mx !== 0 || my !== 0) {
-        const len = Math.hypot(mx, my);
+      } else if (Math.hypot(mx, my) > 0.05) {
+        const len = Math.max(1, Math.hypot(mx, my));
         player.x += (mx / len) * player.speed * dt;
         player.y += (my / len) * player.speed * dt;
         player.walkPhase += dt * 13;
@@ -567,7 +814,19 @@
 
       player.x = Math.max(24, Math.min(W - 24, player.x));
       player.y = Math.max(24, Math.min(H - 24, player.y));
-      player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+
+      // Aim-Assist chỉ kích hoạt trên Mobile: tự khóa vào zombie gần nhất
+      if (isMobile) {
+        aimTarget = findNearestZombie();
+        if (aimTarget) {
+          player.angle = Math.atan2(aimTarget.y - player.y, aimTarget.x - player.x);
+        } else if (Math.hypot(joy.dx, joy.dy) > 0.2) {
+          player.angle = Math.atan2(joy.dy, joy.dx);
+        }
+      } else {
+        aimTarget = null;
+        player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+      }
 
       if (player.reloading) {
         player.reloadTimer -= dt;
@@ -691,16 +950,11 @@
     }
 
     function drawMap() {
-      // Nền sân trường / phố rực rỡ nhiều màu
       ctx.fillStyle = "#4fa86c";
       ctx.fillRect(0, 0, W, H);
-
-      // Các mảng gạch lát sáng và đường chữ thập
       ctx.fillStyle = "#f4e1c1";
       ctx.fillRect(W / 2 - 90, 0, 180, H);
       ctx.fillRect(0, H / 2 - 80, W, 160);
-
-      // Sân trung tâm
       ctx.beginPath();
       ctx.arc(W / 2, H / 2, 130, 0, Math.PI * 2);
       ctx.fillStyle = "#fde68a";
@@ -708,13 +962,9 @@
       ctx.lineWidth = 6;
       ctx.strokeStyle = "#f59e0b";
       ctx.stroke();
-
-      // Vạch kẻ hồng/xanh vui nhộn
       ctx.strokeStyle = "rgba(255, 77, 141, 0.35)";
       ctx.lineWidth = 4;
       ctx.strokeRect(24, 24, W - 48, H - 48);
-
-      // Hoa nhỏ rải rác
       for (const f of flowers) {
         ctx.fillStyle = f.c;
         ctx.beginPath();
@@ -729,7 +979,6 @@
       ctx.save();
       ctx.translate(player.x, player.y);
 
-      // Bóng dưới chân
       ctx.fillStyle = "rgba(0,0,0,0.28)";
       ctx.beginPath();
       ctx.ellipse(0, 10, 16, 10, 0, 0, Math.PI * 2);
@@ -737,14 +986,12 @@
 
       ctx.rotate(player.angle);
 
-      // Hai bím tóc anime đung đưa phía sau
       ctx.fillStyle = "#ff7aa2";
       ctx.beginPath();
       ctx.ellipse(-13, -11 + swing * 0.4, 9, 5, 0.35, 0, Math.PI * 2);
       ctx.ellipse(-13, 11 - swing * 0.4, 9, 5, -0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // Váy xếp ly / thân áo thủy thủ
       ctx.fillStyle = "#1e3a8a";
       ctx.beginPath();
       ctx.arc(-2, 0, 14, 0, Math.PI * 2);
@@ -754,13 +1001,11 @@
       ctx.arc(2, 0, 10, 0, Math.PI * 2);
       ctx.fill();
 
-      // Súng đang cầm (đổi hình theo loại + độ hiếm)
       ctx.fillStyle = g.bodyColor;
       ctx.fillRect(6 - player.recoil, -g.w / 2, g.length, g.w);
       ctx.fillStyle = g.color;
       ctx.fillRect(10 - player.recoil, -g.w / 2, 6, g.w);
 
-      // Đầu anime cute + tóc + nơ đỏ + tai nghe
       ctx.fillStyle = "#ffe4d6";
       ctx.beginPath();
       ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
@@ -771,14 +1016,12 @@
       ctx.arc(-2, 0, 11, Math.PI * 0.55, Math.PI * 1.45);
       ctx.fill();
 
-      // Nơ tóc lớn
       ctx.fillStyle = "#ef4444";
       ctx.fillRect(-10, -7, 5, 6);
       ctx.fillRect(-10, 1, 5, 6);
 
       ctx.restore();
 
-      // Biểu cảm nhỏ trên đầu
       if (player.emoteTimer > 0 && player.emote) {
         ctx.font = "bold 16px system-ui";
         ctx.textAlign = "center";
@@ -791,6 +1034,16 @@
       const sway = Math.sin(z.phase) * 3;
       ctx.save();
       ctx.translate(z.x, z.y);
+
+      // Vòng khóa mục tiêu Aim-Assist (chỉ trên mobile)
+      if (isMobile && aimTarget === z) {
+        ctx.strokeStyle = "rgba(255, 77, 141, 0.9)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, z.radius + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       ctx.rotate(Math.atan2(player.y - z.y, player.x - z.x));
 
       const palette = {
@@ -805,12 +1058,10 @@
       const bodyC = z.hit > 0 ? "#ffffff" : palette.body;
       const headC = z.hit > 0 ? "#ffffff" : palette.head;
 
-      // Hai tay vươn về trước
       ctx.fillStyle = z.hit > 0 ? "#fff" : palette.arm;
       ctx.fillRect(z.radius * 0.2, -z.radius * 0.8 + sway * 0.4, z.radius * 0.9, 6);
       ctx.fillRect(z.radius * 0.2, z.radius * 0.8 - 6 - sway * 0.4, z.radius * 0.9, 6);
 
-      // Thân & đầu
       ctx.fillStyle = bodyC;
       ctx.beginPath();
       ctx.arc(0, 0, z.radius, 0, Math.PI * 2);
@@ -826,7 +1077,6 @@
 
       ctx.restore();
 
-      // Thanh HP trên đầu zombie
       const bw = Math.max(30, z.radius * 2);
       const bx = z.x - bw / 2;
       const by = z.y - z.radius - 10;
@@ -843,7 +1093,6 @@
 
       drawMap();
 
-      // Vũng độc của Bloater
       for (const pp of poisonPools) {
         ctx.fillStyle = "rgba(132, 204, 22, 0.32)";
         ctx.beginPath();
@@ -851,7 +1100,6 @@
         ctx.fill();
       }
 
-      // Rương loot
       for (const ch of chests) {
         const s = 1 + Math.sin(ch.pulse) * 0.08;
         ctx.save();
@@ -869,7 +1117,6 @@
         ctx.restore();
       }
 
-      // Hạt hiệu ứng
       for (const p of particles) {
         ctx.globalAlpha = Math.max(0, p.life * 2);
         ctx.fillStyle = p.color;
@@ -877,7 +1124,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // Đạn
       for (const b of bullets) {
         ctx.fillStyle = b.color;
         ctx.beginPath();
@@ -888,7 +1134,6 @@
       for (const z of zombies) drawZombie(z);
       drawAnimeGirl();
 
-      // Chữ nổi pop-up
       ctx.font = "bold 14px system-ui";
       ctx.textAlign = "center";
       for (const p of popups) {
@@ -916,35 +1161,93 @@
       mouse.y = (e.clientY - rect.top) * (H / rect.height);
     }
 
+    // PC Controls
     canvas.addEventListener("mousemove", updateMouse);
     canvas.addEventListener("mousedown", e => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || isMobile) return;
       updateMouse(e);
       firing = true;
       shoot();
     });
-    window.addEventListener("mouseup", () => { firing = false; });
+    window.addEventListener("mouseup", () => { if (!isMobile) firing = false; });
     window.addEventListener("keydown", e => {
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (k === "r") reload();
       if (k === "1" && player.inv[0]) { player.slot = 0; player.reloading = false; updateHud(); }
       if (k === "2" && player.inv[1]) { player.slot = 1; player.reloading = false; updateHud(); }
-      if (k === " " && running && player.dashCd <= 0) {
-        const ang = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-        player.dashVx = Math.cos(ang) * 620;
-        player.dashVy = Math.sin(ang) * 620;
-        player.dashTimer = 0.14;
-        player.dashCd = 1.1;
-        burst(player.x, player.y, "#ff8fab", 8);
-      }
+      if (k === " ") doDash();
     });
     window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
-    window.addEventListener("wheel", () => {
-      if (!running) return;
-      const next = player.slot === 0 ? 1 : 0;
-      if (player.inv[next]) { player.slot = next; player.reloading = false; updateHud(); }
-    });
+    window.addEventListener("wheel", () => swapGun());
+
+    // Mobile Joystick
+    function handleJoyMove(touch) {
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.38;
+      let dx = touch.clientX - cx;
+      let dy = touch.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joy.dx = dx / maxR;
+      joy.dy = dy / maxR;
+    }
+
+    joyBase.addEventListener("touchstart", e => {
+      e.preventDefault();
+      if (joy.active) return;
+      const t = e.changedTouches[0];
+      joy.active = true;
+      joy.id = t.identifier;
+      handleJoyMove(t);
+    }, { passive: false });
+
+    joyBase.addEventListener("touchmove", e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joy.id) handleJoyMove(t);
+      }
+    }, { passive: false });
+
+    function resetJoy(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joy.id) {
+          joy.active = false;
+          joy.id = null;
+          joy.dx = 0;
+          joy.dy = 0;
+          joyKnob.style.transform = `translate(0px, 0px)`;
+        }
+      }
+    }
+    joyBase.addEventListener("touchend", resetJoy);
+    joyBase.addEventListener("touchcancel", resetJoy);
+
+    // Mobile Action Buttons
+    btnFire.addEventListener("touchstart", e => {
+      e.preventDefault();
+      btnFire.classList.add("active");
+      firing = true;
+      shoot();
+    }, { passive: false });
+    const stopFire = e => {
+      e.preventDefault();
+      btnFire.classList.remove("active");
+      firing = false;
+    };
+    btnFire.addEventListener("touchend", stopFire, { passive: false });
+    btnFire.addEventListener("touchcancel", stopFire, { passive: false });
+
+    btnReload.addEventListener("touchstart", e => { e.preventDefault(); reload(); }, { passive: false });
+    btnDash.addEventListener("touchstart", e => { e.preventDefault(); doDash(); }, { passive: false });
+    btnSwap.addEventListener("touchstart", e => { e.preventDefault(); swapGun(); }, { passive: false });
+
     startBtn.addEventListener("click", startGame);
 
     updateHud();
